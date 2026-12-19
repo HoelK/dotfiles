@@ -366,6 +366,52 @@ add_case "otd: uninstall after a fresh install removes the folder it created" '
 	[[ ! -e "$HOME/.config/OpenTabletDriver" ]] || fail "~/.config/OpenTabletDriver still there: $(ls -A "$HOME/.config/OpenTabletDriver")"
 '
 
+#################
+###### TLP ######
+#################
+
+add_case "tlp: not installed, install skips it without sudo" '
+	install	# the container has no sudo: calling it would fail the install
+	[[ ! -e /etc/tlp.conf ]] || fail "/etc/tlp.conf created while TLP is not installed"
+'
+
+add_case "tlp: existing config is backed up and replaced" '
+	fake_tlp
+	echo OLD_TLP > "$TLP_CONF"
+	install
+	diff "$REPO/config/tlp/tlp.conf" "$TLP_CONF" || fail "tlp.conf differs from the repo"
+	assert_backed_up OLD_TLP
+'
+
+add_case "tlp: install twice, uninstall restores the original config" '
+	fake_tlp
+	echo OLD_TLP > "$TLP_CONF"
+	install
+	install
+	uninstall
+	grep -qs OLD_TLP "$TLP_CONF" || fail "old tlp.conf not restored"
+	leftover=$(find "$HOME/.config/$BACKUP_DIR" -mindepth 1 2>/dev/null)
+	[[ -z "$leftover" ]] || fail "backup folder not cleaned up after restoring everything: $leftover"
+'
+
+add_case "tlp: uninstall without a backup keeps the config" '
+	fake_tlp
+	cp "$REPO/config/tlp/tlp.conf" "$TLP_CONF"	# already the rice: nothing backed up
+	install
+	uninstall
+	[[ -f "$TLP_CONF" ]] || fail "tlp.conf removed: TLP is left with no config"
+'
+
+add_case "tlp: uninstall after editing the rice loses nothing" '
+	fake_tlp
+	echo OLD_TLP > "$TLP_CONF"
+	install
+	echo "# my tweak" >> "$TLP_CONF"
+	uninstall
+	grep -qs "my tweak" "$TLP_CONF" || fail "user edit in tlp.conf lost"
+	assert_backed_up OLD_TLP
+'
+
 ##################
 ###### DIFF ######
 ##################
@@ -430,6 +476,16 @@ add_case "diff: checks the OpenTabletDriver settings" '
 	echo "{}" > "$HOME/.config/OpenTabletDriver/settings.json"
 	run_diff
 	grep -q "\[ DIFF \] ~/.config/OpenTabletDriver/settings.json" <<< "$DIFF_OUTPUT" || fail "edited settings.json not reported"
+'
+
+add_case "diff: checks the TLP config" '
+	fake_tlp
+	install
+	run_diff
+	grep -q "\[ SAME \] ~/etc/tlp.conf" <<< "$DIFF_OUTPUT" || fail "installed tlp.conf not reported as same"
+	echo "# my tweak" >> "$TLP_CONF"
+	run_diff
+	grep -q "\[ DIFF \] ~/etc/tlp.conf" <<< "$DIFF_OUTPUT" || fail "edited tlp.conf not reported"
 '
 
 ###################

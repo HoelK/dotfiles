@@ -131,6 +131,40 @@ function otd_install {
 	fi
 }
 
+#################
+###### TLP ######
+#################
+
+# /etc/tlp.conf belongs to root and to the tlp package: it's copied
+# to the backup and overwritten with sudo, never moved or removed
+function tlp_install {
+	if ! command -v tlp >/dev/null; then
+		echo "${INFO} TLP is not installed, ${tlp_conf} skipped"
+		return 0
+	fi
+	if cmp -s "${tlp_repo}" "${tlp_conf}"; then
+		echo "${INFO} ${tlp_conf} is already the rice, not backed up"
+		return 0
+	fi
+
+	if [[ -e "${tlp_conf}" ]]; then
+		if mkdir -p "${backup_dir}tlp" && cp "${tlp_conf}" "${backup_dir}tlp/"; then
+			echo "${SUCCESS} Backed up ${tlp_conf}"
+		else
+			echo "${FAIL} Couldn't backup ${tlp_conf}"
+			return 1
+		fi
+	fi
+
+	echo "${INFO} Installing ${tlp_conf} needs root, sudo may ask for your password"
+	if ! run_and_log "Installing ${tlp_repo} to ${tlp_conf}" tlp_sudo cp "${tlp_repo}" "${tlp_conf}"; then
+		# Nothing was replaced: drop the copy so uninstall has nothing to restore
+		rm -rf "${backup_dir:?}tlp"
+		return 1
+	fi
+	echo "${INFO} TLP reads its config when it applies the settings: sudo tlp start"
+}
+
 ######################
 ##### WALLPAPERS #####
 ######################
@@ -155,6 +189,7 @@ zsh_install
 wallpaper_install
 ff_install
 otd_install
+tlp_install
 echo "${INFO} The new config folders have been moved to ${config_dir}"
 
 clean_empty_backup ||

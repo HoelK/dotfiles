@@ -47,6 +47,9 @@ repo_dir="$(dirname "$(dirname "$(realpath "${BASH_SOURCE[0]}")")")"
 rice_dir="${repo_dir}/config"
 share="${HOME}/.local/share/"
 otd_dir="${config_dir}OpenTabletDriver/"
+# System-wide, owned by root. TLP_CONF points it elsewhere (the tests use it)
+tlp_conf="${TLP_CONF:-/etc/tlp.conf}"
+tlp_repo="${rice_dir}/tlp/tlp.conf"
 
 #############################
 ##### Environment setup #####
@@ -108,6 +111,16 @@ function clean_empty_backup {
 	fi
 	echo "${INFO} Backup directory is empty, cleaning up..."
 	rm -rf "${backup_dir}"
+}
+
+#$@	cmd and its arguments
+# Runs it with sudo, unless the folder of the TLP config is writable without it
+function tlp_sudo {
+	if [[ -w "$(dirname "${tlp_conf}")" ]]; then
+		"$@"
+	else
+		sudo "$@"
+	fi
 }
 
 #####################

@@ -49,6 +49,7 @@ OPTIONAL=(
 	"keepassxc|password manager (SUPER+P)"
 	"steam|SUPER+S"
 	"otd-daemon|Wacom tablet in relative mode (OpenTabletDriver)"
+	"tlp|power management (/etc/tlp.conf)"
 )
 
 # Fonts the configs use: "family|what uses it"

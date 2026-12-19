@@ -117,6 +117,11 @@ check_firefox
 for file in "${OTD_FILES[@]}"; do
 	check "${rice_dir}/OpenTabletDriver/${file}" "${otd_dir}${file}"
 done
+if command -v tlp >/dev/null; then
+	check "${tlp_repo}" "${tlp_conf}"
+else
+	echo "${INFO} TLP is not installed, ${tlp_conf} skipped"
+fi
 
 echo
 if (( differ == 0 && missing == 0 )); then

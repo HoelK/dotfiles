@@ -46,6 +46,7 @@ function remove_all {
 	remove_if_rice "${share}wallpapers" "${repo_dir}/wallpapers"
 	ff_uninstall	# no backup folder here, so it only removes
 	otd_uninstall	# same
+	tlp_uninstall	# no backup, so it keeps the rice: TLP needs a config
 }
 
 #######################
@@ -121,6 +122,32 @@ function otd_uninstall {
 	done
 }
 
+#################
+###### TLP ######
+#################
+
+# The tlp package needs a tlp.conf: with no backup to restore, the rice stays
+function tlp_uninstall {
+	local backup="${backup_dir}tlp/tlp.conf"
+
+	if ! cmp -s "${tlp_repo}" "${tlp_conf}"; then
+		if [[ -e "${backup}" ]]; then
+			echo "${INFO} ${tlp_conf} is not the rice, left untouched"
+		fi
+		return 0
+	fi
+	if [[ ! -e "${backup}" ]]; then
+		echo "${INFO} No backup of ${tlp_conf}, the rice stays in place"
+		return 0
+	fi
+
+	echo "${INFO} Restoring ${tlp_conf} needs root, sudo may ask for your password"
+	run_and_log "Restoring ${backup} to ${tlp_conf}" tlp_sudo cp "${backup}" "${tlp_conf}" || return 1
+	rm -f "${backup}"
+	rmdir --ignore-fail-on-non-empty "${backup_dir}tlp"
+	echo "${INFO} TLP reads its config when it applies the settings: sudo tlp start"
+}
+
 ######################
 ##### WALLPAPERS #####
 ######################
@@ -143,6 +170,7 @@ zsh_uninstall
 wallpaper_uninstall
 ff_uninstall
 otd_uninstall
+tlp_uninstall
 echo "${INFO} The old config folders have been moved from ${backup_dir} to ${config_dir}"
 
 clean_empty_backup ||

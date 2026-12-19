@@ -200,6 +200,22 @@ assert_ff_not_installed() {
 	[[ ! -e "$1/chrome" ]] || fail "$1/chrome exists, it should not"
 }
 
+#################
+###### TLP ######
+#################
+
+# TLP isn't installed in the container: fake_tlp puts a fake tlp command in
+# PATH, and moves its config into the home so the scripts don't need sudo.
+TLP_CONF="${HOME}/etc/tlp.conf"
+TLP_BIN="${HOME}/tlp-bin"
+
+fake_tlp() {
+	mkdir -p "${TLP_BIN}" "$(dirname "${TLP_CONF}")"
+	printf '#!/bin/sh\n' > "${TLP_BIN}/tlp"
+	chmod +x "${TLP_BIN}/tlp"
+	export PATH="${TLP_BIN}:${PATH}" TLP_CONF
+}
+
 # Simulate a user who already has their own config
 make_old_config() {
 	mkdir -p "${HOME}/.config/hypr"
