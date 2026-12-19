@@ -1,5 +1,6 @@
 export SHELL=/bin/zsh
 
+setopt no_beep
 setopt PROMPT_SUBST
 setopt histignorealldups
 
@@ -17,9 +18,7 @@ PROMPT='╭─ (%n) (%~) ($(git_branch))
 ╰─>'
 
 ##Aliases
-alias ccomp="gcc -Wall -Werror -Wextra -g -Wuninitialized"
 alias unpack="tar -xvzf"
-alias c3="~/c3/c3c compile"
 
 ##Envs
 export PATH=$PATH:$HOME/.venv/bin
@@ -28,3 +27,5 @@ export PATH=$PATH:$HOME/.venv/bin
 bindkey '^[[1;5D' backward-word
 bindkey '^[[1;5C' forward-word
 bindkey '^H' backward-kill-word
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/development/flutter/bin:$PATH"
