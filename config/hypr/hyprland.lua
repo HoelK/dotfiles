@@ -36,22 +36,36 @@ hl.monitor({
 local terminal		= "kitty"
 local browser		= "firefox"
 local statusbar		= "waybar"
+local newstatusbar	= "quickshell -p ~/.config/quickshell/bar -d"
 local WPengine		= "hyprpaper"
 local lockscreen	= "hyprlock"
 local screenshot	= "hyprshot -m region"
-local logmenu		= "wlogout -b 3 -c 20 -T 400 -B 300 -L 300 -R 400"
 local passmng		= "keepassxc"
 local applauncher	= "fuzzel"
+local filemanager	= "kitty yazi"
+local discord		= "vesktop"
+
+-- wlogout: 2x2 square buttons, centred on any screen size
+local function logmenu()
+	local mon  = hl.get_active_monitor()
+	if not mon then return hl.exec_cmd("wlogout -b 2") end
+	local w    = math.floor(mon.width / mon.scale)
+	local h    = math.floor(mon.height / mon.scale)
+	local size = math.floor(h * 0.32)	-- button size: 32% of screen height
+	local gap  = 20						-- space between buttons
+	local x    = math.floor((w - 2 * size - gap) / 2)
+	local y    = math.floor((h - 2 * size - gap) / 2)
+	hl.exec_cmd(string.format("wlogout -b 2 -c %d -r %d -T %d -B %d -L %d -R %d", gap, gap, y, y, x, x))
+end
 
 -------------------
 ---- AUTOSTART ----
 -------------------
 
 -- DOC : https://wiki.hypr.land/configuring/core/autostart/
-
 hl.on("hyprland.start", function () 
   hl.exec_cmd(WPengine)
-  hl.exec_cmd(statusbar)
+  hl.exec_cmd(newstatusbar)
   hl.exec_cmd(terminal)
 end)
 
@@ -178,14 +192,13 @@ hl.config({
     },
 })
 
-
+--Headset
 hl.device({
     name    = "mediatek-inc-razer-blackshark-v2-hs-2.4",
     enabled = false,
 })
 
 -- Wacom tablet, driven by OpenTabletDriver in relative mode: the pen is a mouse.
--- Flat so its speed only depends on the OpenTabletDriver sensitivity.
 hl.device({
 	name			= "opentabletdriver-virtual-mouse",
 	accel_profile	= "flat",
@@ -199,12 +212,15 @@ hl.device({
 local mainMod = "SUPER"
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 
+hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(lockscreen))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(logmenu))
+hl.bind(mainMod .. " + Escape", logmenu)
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(passmng))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(applauncher))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(discord))
+hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(filemanager))
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("steam"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind("F10", hl.dsp.exec_cmd(screenshot))
@@ -215,6 +231,7 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
+--Workspaces
 for i = 1, 10 do
     local key = i % 10
     hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
@@ -232,15 +249,16 @@ hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 -- DOC : https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 
 hl.window_rule({
-    name  = "suppress-maximize-events",
-    match = { class = ".*" },
+    name 			= "suppress-maximize-events",
+    match			= { class = ".*" },
 
-    suppress_event = "maximize",
+    suppress_event	= "maximize",
 })
+
 
 ---------------------
 ------ LAYERS -------
 ---------------------
 
-hl.layer_rule({ match = { namespace = "logout_dialog" }, blur = true })
-hl.layer_rule({ match = { namespace = "launcher" }, blur = true })
+hl.layer_rule({ match = { namespace = "logout_dialog" },	blur = true })
+hl.layer_rule({ match = { namespace = "launcher" },			blur = true, animation = "slide left" })
