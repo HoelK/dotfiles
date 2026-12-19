@@ -16,7 +16,7 @@
     "modules-right":
     [
         "pulseaudio",
-		"backlight",
+		"custom/backlight",
         "network",
         "battery"
     ],
@@ -59,10 +59,17 @@
         }
     },
 
-    "backlight":
+    // Hidden automatically when the screen has no backlight device
+    "custom/backlight":
     {
-        "format":		"{percent}% {icon}",
-        "format-icons":	["", "", "", "", ""]
+        "exec":				"~/.config/waybar/scripts/backlight.sh",
+        "return-type":		"json",
+        "interval":			1,
+        "tooltip":			false,
+        "format":			"{percentage}% {icon}",
+        "format-icons":		["", "", "", "", ""],
+        "on-scroll-up":		"~/.config/waybar/scripts/backlight.sh up",
+        "on-scroll-down":	"~/.config/waybar/scripts/backlight.sh down"
     },
     "battery":
     {

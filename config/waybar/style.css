@@ -1,6 +1,7 @@
 *
 {
-    font-family:		'Monocraft';
+    /* Monocraft for text; icons fall back to the full-size (Propo) Nerd Font */
+    font-family:		'Monocraft', 'MesloLGM Nerd Font Propo';
     font-size:			15px;
     font-weight:		bold;
 }
@@ -53,12 +54,11 @@ label.module
 	border-radius:		15px;
 }
 
-#pulseaudio, #network, #battery	{ padding-right: 18px; }
 #clock							{ color: rgb(5,220,220); }
 #battery						{ color: rgb(5,200,5); }
 #battery.warning				{ color: #fcba03; }
 #battery.critical				{ color: #e00b0b }
-#backlight						{ color: rgb(245,162,96); }
+#custom-backlight				{ color: rgb(245,162,96); }
 #network						{ color: #FFF; }
 #network.disconnected			{ color: #e00b0b }
 #pulseaudio, #pulsaudio.muted	{ color: rgb(150, 100, 190); }
