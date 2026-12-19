@@ -16,3 +16,9 @@
     "text" : "",
     "keybind" : "r"
 }
+{
+	"label" : "logout",
+	"action" : "hyprctl dispatch 'hl.dsp.exit()'",
+	"text" : "",
+	"keybind" : "e"
+}

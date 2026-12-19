@@ -9,6 +9,7 @@ button {
 	/* General */
 	color:					rgba(200, 0, 0, 1.0);
 	min-width:				100px;
+	min-height:				100px;
 	margin:					15px;
 
 	/* Button Background (Icons and Color) */
@@ -20,7 +21,8 @@ button {
 	/* Border */
 	border-radius:			100px;
 	border-style:			solid;
-	border-width:			0px;
+	border-width:			2px;	/* always 2px (invisible here) so focus doesn't change the size */
+	border-color:			rgba(0, 200, 255, 0.0);
 	background-color:		rgba(200, 200, 200, 0.05);
 
 	/* Zoom */
@@ -33,15 +35,15 @@ button:focus, button:active {
 	color:					rgba(0, 200, 255, 1.0);
 	background-color:		rgba(0, 200, 255, 0.08);
 	border-color:			rgba(0, 200, 255, 1);
-	border-width:			2px;
 
 	/* Halo */
 	box-shadow:				0 0 6px  rgba(0, 200, 255, 0.3),        /* tight halo */
 							inset 0 0 12px rgba(0, 200, 255, 0.3);  /* glow inside the ring */
 
-	/* Zoom */
+	/* Zoom: margin shrinks by 20 and min size grows by 20, so the total stays the same */
 	margin:					5px;
 	min-width:				120px;
+	min-height:				120px;
 }
 
 #lock			{ background-image: url("assets/lock.svg"); }
@@ -52,3 +54,6 @@ button:focus, button:active {
 
 #shutdown		{ background-image: url("assets/shutdown.svg"); }
 #shutdown:focus	{ background-image: url("assets/shutdown-focus.svg"); }
+
+#logout			{ background-image: url("assets/logout.svg"); }
+#logout:focus	{ background-image: url("assets/logout-focus.svg"); }
