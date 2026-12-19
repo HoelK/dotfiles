@@ -110,17 +110,17 @@ add_case "running twice is safe" '
 add_case "each run gets its own backup folder" '
 	make_old_config
 	install
-	echo RUN2_HYPR > "$HOME/.config/hypr/hyprland.conf"	# user edits the installed config
+	echo RUN2_HYPR > "$HOME/.config/hypr/hyprland.lua"	# user edits the installed config
 	install
-	echo RUN3_HYPR > "$HOME/.config/hypr/hyprland.conf"
+	echo RUN3_HYPR > "$HOME/.config/hypr/hyprland.lua"
 	install
 
 	folders=()
 	for marker in OLD_HYPR RUN2_HYPR RUN3_HYPR; do
 		file=$(grep -rls "$marker" "$HOME/.config/$BACKUP_DIR")
 		[[ -n "$file" ]] || fail "backup containing $marker is missing"
-		# the backup must keep the structure: <backup>/hypr/hyprland.conf
-		[[ "$file" == */hypr/hyprland.conf ]] || fail "$marker backed up as $file, expected .../hypr/hyprland.conf"
+		# the backup must keep the structure: <backup>/hypr/hyprland.lua
+		[[ "$file" == */hypr/hyprland.lua ]] || fail "$marker backed up as $file, expected .../hypr/hyprland.lua"
 		folders+=("$(dirname "$(dirname "$file")")")
 	done
 	(( $(printf "%s\n" "${folders[@]}" | sort -u | wc -l) == 3 )) || fail "the 3 backups are not in 3 separate folders: ${folders[*]}"
@@ -131,7 +131,7 @@ add_case "uninstall restores the old config" '
 	make_old_config
 	install
 	uninstall
-	grep -qs OLD_HYPR "$HOME/.config/hypr/hyprland.conf" || fail "old hyprland.conf not restored"
+	grep -qs OLD_HYPR "$HOME/.config/hypr/hyprland.lua" || fail "old hyprland.lua not restored"
 	grep -qs OLD_ZSHRC "$HOME/.zshrc" || fail "old .zshrc not restored"
 	assert_no_broken_links
 '
@@ -153,7 +153,7 @@ add_case "install twice, uninstall restores the original config" '
 	install
 	install
 	uninstall
-	grep -qs OLD_HYPR "$HOME/.config/hypr/hyprland.conf" || fail "~/.config/hypr is not the original config: $(head -c 80 "$HOME/.config/hypr/hyprland.conf")"
+	grep -qs OLD_HYPR "$HOME/.config/hypr/hyprland.lua" || fail "~/.config/hypr is not the original config: $(head -c 80 "$HOME/.config/hypr/hyprland.lua")"
 	grep -qs OLD_ZSHRC "$HOME/.zshrc" || fail "~/.zshrc is not the original one"
 '
 
@@ -175,7 +175,7 @@ add_case "uninstall twice keeps the user config" '
 	install
 	uninstall
 	uninstall	# by mistake
-	grep -qs OLD_HYPR "$HOME/.config/hypr/hyprland.conf" || fail "user hyprland.conf deleted by the 2nd uninstall"
+	grep -qs OLD_HYPR "$HOME/.config/hypr/hyprland.lua" || fail "user hyprland.lua deleted by the 2nd uninstall"
 	grep -qs OLD_ZSHRC "$HOME/.zshrc" || fail "user .zshrc deleted by the 2nd uninstall"
 '
 
@@ -183,7 +183,7 @@ add_case "uninstall without install keeps the user config" '
 	[[ -x "$REPO/scripts/uninstall.sh" ]] || { echo "uninstall.sh not implemented yet"; exit 77; }
 	make_old_config
 	uninstall	# rice was never installed
-	grep -qs OLD_HYPR "$HOME/.config/hypr/hyprland.conf" || fail "user hyprland.conf deleted"
+	grep -qs OLD_HYPR "$HOME/.config/hypr/hyprland.lua" || fail "user hyprland.lua deleted"
 	grep -qs OLD_ZSHRC "$HOME/.zshrc" || fail "user .zshrc deleted"
 '
 
@@ -191,11 +191,11 @@ add_case "uninstall after editing the rice loses nothing" '
 	[[ -x "$REPO/scripts/uninstall.sh" ]] || { echo "uninstall.sh not implemented yet"; exit 77; }
 	make_old_config
 	install
-	echo "# my tweak" >> "$HOME/.config/hypr/hyprland.conf"	# user edits the installed rice
+	echo "# my tweak" >> "$HOME/.config/hypr/hyprland.lua"	# user edits the installed rice
 	echo "# my alias" >> "$HOME/.zshrc"
 	uninstall
 	[[ ! -e "$HOME/.config/hypr/hypr" ]] || fail "backup restored INSIDE the edited config: ~/.config/hypr/hypr"
-	grep -qs "my tweak" "$HOME/.config/hypr/hyprland.conf" || fail "user edit in hyprland.conf lost"
+	grep -qs "my tweak" "$HOME/.config/hypr/hyprland.lua" || fail "user edit in hyprland.lua lost"
 	grep -qs "my alias" "$HOME/.zshrc" || fail "user edit in .zshrc lost (overwritten by the backup)"
 	assert_backed_up OLD_HYPR	# not restored, so the backup must still be there
 	assert_backed_up OLD_ZSHRC
@@ -432,12 +432,12 @@ add_case "diff: reports what is not installed" '
 
 add_case "diff: reports edited, added and removed files" '
 	install
-	echo "# my tweak" >> "$HOME/.config/hypr/hyprland.conf"
+	echo "# my tweak" >> "$HOME/.config/hypr/hyprland.lua"
 	echo extra > "$HOME/.config/hypr/mine.conf"
 	rm "$HOME/.config/kitty/kitty.conf"
 	run_diff
 	(( DIFF_STATUS == 1 )) || fail "diff.sh exited with ${DIFF_STATUS}, expected 1"
-	grep -qE "modified +hyprland.conf" <<< "$DIFF_OUTPUT" || fail "edited hyprland.conf not reported"
+	grep -qE "modified +hyprland.lua" <<< "$DIFF_OUTPUT" || fail "edited hyprland.lua not reported"
 	grep -qE "only installed +mine.conf" <<< "$DIFF_OUTPUT" || fail "added mine.conf not reported"
 	grep -qE "only in repo +kitty.conf" <<< "$DIFF_OUTPUT" || fail "removed kitty.conf not reported"
 	grep -q "\[ SAME \] ~/.config/tmux" <<< "$DIFF_OUTPUT" || fail "untouched ~/.config/tmux not reported as same"
@@ -445,7 +445,7 @@ add_case "diff: reports edited, added and removed files" '
 
 add_case "diff: --full shows the changed lines" '
 	install
-	echo "# my tweak" >> "$HOME/.config/hypr/hyprland.conf"
+	echo "# my tweak" >> "$HOME/.config/hypr/hyprland.lua"
 	run_diff --full
 	grep -q "^+# my tweak" <<< "$DIFF_OUTPUT" || fail "added line not in the full diff"
 '
@@ -453,7 +453,7 @@ add_case "diff: --full shows the changed lines" '
 add_case "diff: never changes a file" '
 	make_old_config
 	install
-	echo "# my tweak" >> "$HOME/.config/hypr/hyprland.conf"
+	echo "# my tweak" >> "$HOME/.config/hypr/hyprland.lua"
 	before=$(find "$HOME" -printf "%p %s %T@\n" | sort)
 	run_diff >/dev/null
 	run_diff --full >/dev/null

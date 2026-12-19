@@ -219,7 +219,7 @@ fake_tlp() {
 # Simulate a user who already has their own config
 make_old_config() {
 	mkdir -p "${HOME}/.config/hypr"
-	echo OLD_HYPR > "${HOME}/.config/hypr/hyprland.conf"
+	echo OLD_HYPR > "${HOME}/.config/hypr/hyprland.lua"
 	echo OLD_EXTRA > "${HOME}/.config/hypr/only-in-old-config.conf"
 	echo OLD_ZSHRC > "${HOME}/.zshrc"
 }
