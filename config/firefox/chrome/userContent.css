@@ -11,6 +11,19 @@
     }
 }
 
+/* With browser.tabs.allow_transparent_browser, any site that doesn't paint its
+   own page background turns see-through, so its dark text sits on the wallpaper.
+   Give every web page the normal opaque page colour back. Not !important, so a
+   site's own background still wins. Discord is left out because it is themed
+   transparent below. X is left out because it paints its background on <body>
+   only: a background on <html> stops that colour from filling the whole page,
+   so below the first screen you'd see grey instead of X's black. */
+@-moz-document regexp("https?://(?!([^/]*\\.)?(discord\\.com|x\\.com|twitter\\.com)[:/]).*") {
+    html {
+        background-color: Canvas;
+    }
+}
+
 @-moz-document domain("discord.com") {
     html, body, #app-mount {
         background: transparent !important;
@@ -23,5 +36,34 @@
         --app-frame-background: transparent !important;
         --chat-background: transparent !important;
         --chat-background-default: transparent !important;
+    }
+}
+
+/* YouTube: hide Shorts everywhere (sidebar entry, home/subscriptions shelves,
+   shorts in feeds, search results and watch-page suggestions, channel tab).
+   A direct /shorts/ link still opens: CSS can only hide, not redirect. */
+@-moz-document domain("youtube.com") {
+    /* sidebar and mini sidebar entry */
+    ytd-guide-entry-renderer:has(a[title="Shorts"]),
+    ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+    ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+    ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
+    /* Shorts shelves on home, subscriptions, search, watch page */
+    ytd-reel-shelf-renderer,
+    ytd-rich-shelf-renderer[is-shorts],
+    ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+    ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+    grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+    ytm-shorts-lockup-view-model,
+    ytm-shorts-lockup-view-model-v2,
+    /* single Shorts mixed into normal lists */
+    ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+    ytd-video-renderer:has(a[href^="/shorts/"]),
+    ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+    ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+    yt-lockup-view-model:has(a[href^="/shorts/"]),
+    /* "Shorts" tab on channel pages */
+    yt-tab-shape[tab-title="Shorts"] {
+        display: none !important;
     }
 }
