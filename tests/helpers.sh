@@ -83,6 +83,16 @@ required_programs() {
 	sed -n '/^PROGRAMS=(/,/^)/s/^\t"\([^|]*\)|.*/\1/p' "${REPO}/scripts/check.sh"
 }
 
+# Prints the optional programs listed in check.sh, one per line
+optional_programs() {
+	sed -n '/^OPTIONAL=(/,/^)/s/^\t"\([^|]*\)|.*/\1/p' "${REPO}/scripts/check.sh"
+}
+
+# Prints the commands the packages in deps.sh give, one per line
+deps_commands() {
+	sed -n '/^\(OPTIONAL_\)\?PACKAGES=(/,/^)/s/^\t"[^|]*|\([^"]*\)".*/\1/p' "${REPO}/scripts/deps.sh" | tr ' ' '\n'
+}
+
 # Run check.sh from /, with FAKE_BIN as PATH. It exits 1 when something is missing,
 # so instead of failing it saves its output (without colors) in CHECK_OUTPUT and
 # its exit code in CHECK_STATUS.

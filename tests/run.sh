@@ -76,7 +76,7 @@ CASE_CODES=()
 add_case() { CASE_NAMES+=("$1"); CASE_CODES+=("$2"); }
 
 add_case "scripts have no syntax error" '
-	for script in install.sh uninstall.sh diff.sh check.sh common.sh; do
+	for script in install.sh uninstall.sh diff.sh check.sh deps.sh common.sh; do
 		bash -n "$REPO/scripts/$script" || fail "bash -n reports a syntax error in $script"
 	done
 '
@@ -523,6 +523,29 @@ add_case "check: reports fontconfig missing" '
 	run_check
 	(( CHECK_STATUS == 1 )) || fail "check.sh exited with ${CHECK_STATUS}, expected 1"
 	grep -q "\[ MISSING \] fc-list" <<< "$CHECK_OUTPUT" || fail "missing fc-list not reported"
+'
+
+##################
+###### DEPS ######
+##################
+
+add_case "deps: installs every program check.sh looks for" '
+	for program in $(required_programs) $(optional_programs); do
+		deps_commands | grep -qxF "$program" || fail "$program is in check.sh but no package in deps.sh gives it"
+	done
+'
+
+add_case "deps: --dry-run changes nothing" '
+	before=$(find "$HOME" -printf "%p %s %T@\n" | sort)
+	output=$(cd / && "$REPO/scripts/deps.sh" --dry-run --optional 2>&1)
+	status=$?
+	echo "$output"
+	after=$(find "$HOME" -printf "%p %s %T@\n" | sort)
+	[[ "$before" == "$after" ]] || fail "deps.sh --dry-run changed files: $(diff <(echo "$before") <(echo "$after") | head -5)"
+	# No paru/yay in the container: what is only in the AUR fails, nothing else
+	(( status <= 1 )) || fail "deps.sh --dry-run exited with ${status}"
+	grep -q "Would run: sudo pacman -S --needed .*hyprland" <<< "$output" || fail "hyprland not installed with pacman"
+	grep -q "Would download .*Monocraft" <<< "$output" || fail "Monocraft not downloaded"
 '
 
 ################
